@@ -5,14 +5,16 @@ import { z } from "zod";
 export const transactions = pgTable("transactions", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
-  amount: integer("amount").notNull(), // Stored in cents
+  amount: integer("amount").notNull(),
   reason: text("reason").notNull(),
   date: timestamp("date").notNull(),
-  type: text("type").notNull(), // 'income' | 'expense'
+  type: text("type").notNull(),
   isCollection: boolean("is_collection").default(false),
 });
 
-export const insertTransactionSchema = createInsertSchema(transactions).omit({ 
+export const insertTransactionSchema = createInsertSchema(transactions, {
+  date: z.coerce.date(),
+}).omit({ 
   id: true 
 });
 
