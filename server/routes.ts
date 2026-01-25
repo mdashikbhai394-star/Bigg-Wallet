@@ -42,33 +42,37 @@ export async function registerRoutes(
   const existing = await storage.getTransactions();
   if (existing.length === 0) {
     await storage.createTransaction({
-      name: "Initial Deposit",
-      amount: 100000, // $1000.00
+      name: "Ramesh Kumar",
+      amount: 1000000,
       reason: "Opening Balance",
       date: new Date(),
       type: "income",
       isCollection: false
     });
     await storage.createTransaction({
-      name: "Daily Collection",
-      amount: 5000, // $50.00
+      name: "Suresh Patel",
+      amount: 50000,
       reason: "Monday Collection",
       date: new Date(),
       type: "income",
       isCollection: true
     });
     await storage.createTransaction({
-      name: "Office Supplies",
-      amount: -2500, // -$25.00 (expense stored as negative or positive? schema said 'type' handles it, but usually amounts are absolute. Let's keep amounts positive and use type to distinguish for calculation)
-      // Actually, standardizing on positive amounts and using type is cleaner.
-      // Let's correct the seed data to use positive amounts.
-      reason: "Paper and Pens",
+      name: "Office Expense",
+      amount: 25000,
+      reason: "Stationery",
       date: new Date(),
       type: "expense",
       isCollection: false
     });
-    // Re-correcting the expense amount to be positive 2500
-    // The calculation logic on frontend will handle type === 'expense' -> subtract.
+    await storage.createTransaction({
+      name: "Priya Sharma",
+      amount: 75000,
+      reason: "Loan Repayment",
+      date: new Date(),
+      type: "income",
+      isCollection: false
+    });
   }
 
   return httpServer;

@@ -1,43 +1,61 @@
 import { Layout } from "@/components/Layout";
 import { useTransactions } from "@/hooks/use-transactions";
 import { Card, CardContent } from "@/components/ui/card";
-import { ArrowUpRight, ArrowDownRight, Wallet, TrendingUp, Loader2 } from "lucide-react";
-import { format } from "date-fns";
+import { ArrowUpRight, ArrowDownRight, Wallet, TrendingUp, Loader2, Calendar, PiggyBank } from "lucide-react";
+import { format, startOfWeek, startOfMonth, isWithinInterval, endOfWeek, endOfMonth } from "date-fns";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { motion } from "framer-motion";
+import { formatINR, formatDate } from "@/lib/currency";
 
 export default function Dashboard() {
   const { data: transactions, isLoading } = useTransactions();
 
-  // Calculate totals
   const totalBalance = transactions?.reduce((acc, t) => {
-    return t.type === 'income' ? acc + t.amount : acc - t.amount;
+    return t.type === 'income' ? acc + t.amount : acc - Math.abs(t.amount);
   }, 0) || 0;
 
   const totalIncome = transactions?.filter(t => t.type === 'income')
     .reduce((acc, t) => acc + t.amount, 0) || 0;
 
   const totalExpense = transactions?.filter(t => t.type === 'expense')
+    .reduce((acc, t) => acc + Math.abs(t.amount), 0) || 0;
+
+  const totalCollections = transactions?.filter(t => t.isCollection)
     .reduce((acc, t) => acc + t.amount, 0) || 0;
 
-  // Prepare chart data (group by date)
+  const now = new Date();
+  const weekStart = startOfWeek(now, { weekStartsOn: 1 });
+  const weekEnd = endOfWeek(now, { weekStartsOn: 1 });
+  const monthStart = startOfMonth(now);
+  const monthEnd = endOfMonth(now);
+
+  const weeklyIncome = transactions?.filter(t => {
+    const date = new Date(t.date);
+    return t.type === 'income' && isWithinInterval(date, { start: weekStart, end: weekEnd });
+  }).reduce((acc, t) => acc + t.amount, 0) || 0;
+
+  const monthlyIncome = transactions?.filter(t => {
+    const date = new Date(t.date);
+    return t.type === 'income' && isWithinInterval(date, { start: monthStart, end: monthEnd });
+  }).reduce((acc, t) => acc + t.amount, 0) || 0;
+
   const chartData = transactions?.reduce((acc: any[], t) => {
     const date = format(new Date(t.date), 'MMM dd');
     const existing = acc.find(item => item.date === date);
-    const amount = t.amount / 100; // Convert to dollars for display
+    const amount = t.amount / 100;
     
     if (existing) {
       if (t.type === 'income') existing.income += amount;
-      else existing.expense += amount;
+      else existing.expense += Math.abs(amount);
     } else {
       acc.push({
         date,
         income: t.type === 'income' ? amount : 0,
-        expense: t.type === 'expense' ? amount : 0
+        expense: t.type === 'expense' ? Math.abs(amount) : 0
       });
     }
     return acc;
-  }, []).sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()).slice(-7); // Last 7 data points
+  }, []).sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()).slice(-7);
 
   if (isLoading) {
     return (
@@ -52,14 +70,13 @@ export default function Dashboard() {
   return (
     <Layout>
       <header className="mb-8">
-        <h1 className="text-3xl font-bold font-display text-foreground">Dashboard</h1>
-        <p className="text-muted-foreground mt-2">Welcome back to Bigg Wallet</p>
+        <h1 className="text-3xl font-bold font-display text-foreground">Bigg Wallet</h1>
+        <p className="text-muted-foreground mt-2">Your personal financial dashboard</p>
       </header>
 
-      {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
-          <Card className="bg-primary text-primary-foreground border-none shadow-xl shadow-primary/25">
+          <Card className="bg-primary text-primary-foreground border-none shadow-xl shadow-primary/25" data-testid="card-total-balance">
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-4">
                 <div className="p-2 bg-white/10 rounded-lg">
@@ -68,8 +85,8 @@ export default function Dashboard() {
                 <span className="text-xs font-medium bg-white/10 px-2 py-1 rounded-full text-white/90">Total Balance</span>
               </div>
               <div className="space-y-1">
-                <h3 className="text-3xl font-bold tracking-tight">
-                  ${(totalBalance / 100).toFixed(2)}
+                <h3 className="text-2xl font-bold tracking-tight" data-testid="text-balance">
+                  {formatINR(totalBalance)}
                 </h3>
                 <p className="text-sm text-white/70">Available funds</p>
               </div>
@@ -78,7 +95,7 @@ export default function Dashboard() {
         </motion.div>
 
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
-          <Card className="border-border/50 shadow-sm hover:shadow-md transition-all">
+          <Card className="border-border/50 shadow-sm hover:shadow-md transition-all" data-testid="card-income">
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-4">
                 <div className="p-2 bg-green-100 text-green-600 rounded-lg dark:bg-green-900/30 dark:text-green-400">
@@ -87,8 +104,8 @@ export default function Dashboard() {
                 <span className="text-xs font-medium text-muted-foreground bg-muted px-2 py-1 rounded-full">Income</span>
               </div>
               <div className="space-y-1">
-                <h3 className="text-2xl font-bold text-foreground">
-                  ${(totalIncome / 100).toFixed(2)}
+                <h3 className="text-xl font-bold text-foreground" data-testid="text-income">
+                  {formatINR(totalIncome)}
                 </h3>
                 <p className="text-sm text-muted-foreground">Total earnings</p>
               </div>
@@ -97,7 +114,7 @@ export default function Dashboard() {
         </motion.div>
 
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
-          <Card className="border-border/50 shadow-sm hover:shadow-md transition-all">
+          <Card className="border-border/50 shadow-sm hover:shadow-md transition-all" data-testid="card-expense">
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-4">
                 <div className="p-2 bg-red-100 text-red-600 rounded-lg dark:bg-red-900/30 dark:text-red-400">
@@ -106,21 +123,67 @@ export default function Dashboard() {
                 <span className="text-xs font-medium text-muted-foreground bg-muted px-2 py-1 rounded-full">Expenses</span>
               </div>
               <div className="space-y-1">
-                <h3 className="text-2xl font-bold text-foreground">
-                  ${(totalExpense / 100).toFixed(2)}
+                <h3 className="text-xl font-bold text-foreground" data-testid="text-expense">
+                  {formatINR(totalExpense)}
                 </h3>
                 <p className="text-sm text-muted-foreground">Total spending</p>
               </div>
             </CardContent>
           </Card>
         </motion.div>
+
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }}>
+          <Card className="border-border/50 shadow-sm hover:shadow-md transition-all" data-testid="card-collections">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between mb-4">
+                <div className="p-2 bg-purple-100 text-purple-600 rounded-lg dark:bg-purple-900/30 dark:text-purple-400">
+                  <PiggyBank className="w-6 h-6" />
+                </div>
+                <span className="text-xs font-medium text-muted-foreground bg-muted px-2 py-1 rounded-full">Collections</span>
+              </div>
+              <div className="space-y-1">
+                <h3 className="text-xl font-bold text-foreground" data-testid="text-collections">
+                  {formatINR(totalCollections)}
+                </h3>
+                <p className="text-sm text-muted-foreground">Daily collections</p>
+              </div>
+            </CardContent>
+          </Card>
+        </motion.div>
       </div>
 
-      {/* Charts Section */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }}>
+          <Card className="border-border/50 shadow-sm" data-testid="card-weekly">
+            <CardContent className="p-6">
+              <div className="flex items-center gap-3 mb-2">
+                <Calendar className="w-5 h-5 text-primary" />
+                <h3 className="font-semibold">This Week</h3>
+              </div>
+              <p className="text-2xl font-bold text-primary" data-testid="text-weekly">{formatINR(weeklyIncome)}</p>
+              <p className="text-sm text-muted-foreground">Income this week</p>
+            </CardContent>
+          </Card>
+        </motion.div>
+
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }}>
+          <Card className="border-border/50 shadow-sm" data-testid="card-monthly">
+            <CardContent className="p-6">
+              <div className="flex items-center gap-3 mb-2">
+                <TrendingUp className="w-5 h-5 text-primary" />
+                <h3 className="font-semibold">This Month</h3>
+              </div>
+              <p className="text-2xl font-bold text-primary" data-testid="text-monthly">{formatINR(monthlyIncome)}</p>
+              <p className="text-sm text-muted-foreground">Income this month</p>
+            </CardContent>
+          </Card>
+        </motion.div>
+      </div>
+
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2">
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }}>
-            <Card className="h-[400px] border-border/50 shadow-sm">
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.7 }}>
+            <Card className="h-[350px] border-border/50 shadow-sm">
               <CardContent className="p-6 h-full">
                 <div className="flex items-center justify-between mb-6">
                   <h3 className="font-semibold text-lg flex items-center gap-2">
@@ -148,7 +211,7 @@ export default function Dashboard() {
                       axisLine={false} 
                       tickLine={false} 
                       tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }} 
-                      tickFormatter={(value) => `$${value}`}
+                      tickFormatter={(value) => `₹${value}`}
                     />
                     <Tooltip 
                       contentStyle={{ 
@@ -157,6 +220,7 @@ export default function Dashboard() {
                         borderRadius: '8px',
                         boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)'
                       }}
+                      formatter={(value: number) => [`₹${value.toFixed(2)}`, '']}
                       itemStyle={{ color: 'hsl(var(--foreground))' }}
                     />
                     <Area 
@@ -166,6 +230,7 @@ export default function Dashboard() {
                       strokeWidth={2}
                       fillOpacity={1} 
                       fill="url(#colorIncome)" 
+                      name="Income"
                     />
                   </AreaChart>
                 </ResponsiveContainer>
@@ -174,23 +239,23 @@ export default function Dashboard() {
           </motion.div>
         </div>
 
-        {/* Recent Transactions Mini List */}
         <div className="lg:col-span-1">
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }}>
-            <Card className="h-[400px] border-border/50 shadow-sm flex flex-col">
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.8 }}>
+            <Card className="h-[350px] border-border/50 shadow-sm flex flex-col">
               <CardContent className="p-6 flex-1 overflow-hidden flex flex-col">
                 <h3 className="font-semibold text-lg mb-4">Recent Activity</h3>
-                <div className="space-y-4 overflow-y-auto pr-2 custom-scrollbar flex-1">
+                <div className="space-y-3 overflow-y-auto pr-2 flex-1">
                   {transactions?.slice(0, 5).map((t) => (
-                    <div key={t.id} className="flex items-center justify-between p-3 rounded-lg bg-muted/30 hover:bg-muted/60 transition-colors">
-                      <div className="flex flex-col">
-                        <span className="font-medium text-sm">{t.name}</span>
-                        <span className="text-xs text-muted-foreground">{t.reason}</span>
+                    <div key={t.id} className="flex items-center justify-between p-3 rounded-lg bg-muted/30 hover:bg-muted/60 transition-colors" data-testid={`transaction-item-${t.id}`}>
+                      <div className="flex flex-col min-w-0 flex-1 mr-2">
+                        <span className="font-medium text-sm truncate">{t.name}</span>
+                        <span className="text-xs text-muted-foreground truncate">{t.reason}</span>
+                        <span className="text-xs text-muted-foreground">{formatDate(t.date)}</span>
                       </div>
-                      <div className={`font-mono font-medium text-sm ${
+                      <div className={`font-mono font-medium text-sm whitespace-nowrap ${
                         t.type === 'income' ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'
                       }`}>
-                        {t.type === 'income' ? '+' : '-'}${Math.abs(t.amount / 100).toFixed(2)}
+                        {t.type === 'income' ? '+' : '-'}{formatINR(Math.abs(t.amount))}
                       </div>
                     </div>
                   ))}
