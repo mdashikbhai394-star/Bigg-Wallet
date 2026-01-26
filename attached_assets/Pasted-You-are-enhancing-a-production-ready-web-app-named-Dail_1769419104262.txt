@@ -1,0 +1,90 @@
+You are enhancing a production-ready web app named "DailyUp".
+
+TECH STACK
+- HTML, CSS, JavaScript
+- No backend
+- localStorage based
+- Mobile-first, PWA-ready
+
+--------------------------------------------------
+1. DATE DISPLAY IMPROVEMENT (UI FRIENDLY)
+--------------------------------------------------
+Improve how expense dates are shown in the UI:
+
+Rules:
+- If expense date is today → show "Today"
+- If expense date is yesterday → show "Yesterday"
+- Otherwise → show formatted date (e.g. 26 Jan 2026)
+
+Requirements:
+- Use user's local timezone
+- Logic should be reusable (helper function)
+- Keep original Date object for calculations
+- Only UI text should change
+
+--------------------------------------------------
+2. MONTHLY FILTER (EXPENSE HISTORY)
+--------------------------------------------------
+Add a monthly filter to expenses:
+
+Features:
+- Dropdown or selector:
+  - Current Month (default)
+  - Previous months (auto-generated from data)
+- When month changes:
+  - Filter expenses list
+  - Update Total Spent for that month
+- If no expenses for selected month:
+  Show:
+  "No expenses found for this month"
+
+Rules:
+- Filter must be fast
+- Use localStorage data only
+- No backend
+- Mobile-friendly UI
+
+--------------------------------------------------
+3. PLAY STORE READY PREPARATION
+--------------------------------------------------
+Prepare the app for future Android Play Store upload:
+
+ICON & BRANDING:
+- App name: DailyUp
+- Tagline: Your daily money & utility app
+- Design a simple logo:
+  - Rounded square
+  - Letter "D" with upward arrow or chart line
+  - Blue primary color (#2563EB)
+- Use logo in:
+  - Sidebar
+  - Mobile header
+  - Favicon
+
+ICON EXPORT SIZES (list only, no files):
+- 512x512 (Play Store)
+- 192x192 (PWA)
+- 144x144
+- 96x96
+- 72x72
+- 48x48
+
+PWA / WEBVIEW READY:
+- Ensure layout works perfectly in WebView
+- No external dependency required to run
+- Fast load, smooth scroll
+- Looks like a native app on mobile
+
+--------------------------------------------------
+RULES
+--------------------------------------------------
+- Keep app 100% free
+- No premium, no payments
+- Google Ads NOT required now
+- Clean, trustworthy UI
+- Well-commented code
+- Modular logic
+- Future-safe for Play Store upload
+
+Generate clean, optimized, and well-commented code changes only.
+Do NOT rewrite unrelated parts.

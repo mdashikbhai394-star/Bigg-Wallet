@@ -5,7 +5,7 @@ import { ArrowUpRight, ArrowDownRight, Wallet, TrendingUp, Loader2, Calendar, Pi
 import { format, startOfWeek, startOfMonth, isWithinInterval, endOfWeek, endOfMonth } from "date-fns";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { motion } from "framer-motion";
-import { formatINR, formatDate } from "@/lib/currency";
+import { formatINR, formatFriendlyDate } from "@/lib/currency";
 
 export default function Dashboard() {
   const { data: transactions, isLoading } = useTransactions();
@@ -71,7 +71,7 @@ export default function Dashboard() {
     <Layout>
       <header className="mb-8">
         <h1 className="text-3xl font-bold font-display text-foreground">Bigg Wallet</h1>
-        <p className="text-muted-foreground mt-2">Your personal financial dashboard</p>
+        <p className="text-muted-foreground mt-2">Your daily money & utility app</p>
       </header>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
@@ -250,7 +250,7 @@ export default function Dashboard() {
                       <div className="flex flex-col min-w-0 flex-1 mr-2">
                         <span className="font-medium text-sm truncate">{t.name}</span>
                         <span className="text-xs text-muted-foreground truncate">{t.reason}</span>
-                        <span className="text-xs text-muted-foreground">{formatDate(t.date)}</span>
+                        <span className="text-xs text-muted-foreground">{formatFriendlyDate(t.date)}</span>
                       </div>
                       <div className={`font-mono font-medium text-sm whitespace-nowrap ${
                         t.type === 'income' ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'

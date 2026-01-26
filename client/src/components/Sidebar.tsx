@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { LayoutDashboard, PlusCircle, Wallet, History, LogOut } from "lucide-react";
+import { LayoutDashboard, PlusCircle, Wallet, History, TrendingUp } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export function Sidebar() {
@@ -15,10 +15,17 @@ export function Sidebar() {
   return (
     <aside className="hidden md:flex flex-col w-64 h-screen sticky top-0 border-r border-border bg-card/50 backdrop-blur-xl">
       <div className="p-6 border-b border-border/50">
-        <h1 className="text-2xl font-bold font-display bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent">
-          Bigg Wallet
-        </h1>
-        <p className="text-sm text-muted-foreground mt-1">Manage your wealth</p>
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center shadow-lg shadow-primary/30">
+            <TrendingUp className="w-5 h-5 text-primary-foreground" />
+          </div>
+          <div>
+            <h1 className="text-xl font-bold font-display bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent">
+              Bigg Wallet
+            </h1>
+            <p className="text-xs text-muted-foreground">Your daily money app</p>
+          </div>
+        </div>
       </div>
 
       <nav className="flex-1 p-4 space-y-2">
@@ -32,7 +39,7 @@ export function Sidebar() {
               isActive 
                 ? "bg-primary text-primary-foreground shadow-lg shadow-primary/25" 
                 : "text-muted-foreground hover:bg-secondary hover:text-foreground"
-            )}>
+            )} data-testid={`nav-${link.label.toLowerCase().replace(' ', '-')}`}>
               <Icon className={cn("w-5 h-5", isActive ? "text-primary-foreground" : "text-muted-foreground group-hover:text-foreground")} />
               <span className="font-medium">{link.label}</span>
             </Link>
@@ -41,10 +48,10 @@ export function Sidebar() {
       </nav>
 
       <div className="p-4 border-t border-border/50">
-        <button className="flex items-center gap-3 px-4 py-3 w-full rounded-xl text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors">
-          <LogOut className="w-5 h-5" />
-          <span className="font-medium">Logout</span>
-        </button>
+        <div className="px-4 py-3 rounded-xl bg-muted/50">
+          <p className="text-xs text-muted-foreground">Version 1.0</p>
+          <p className="text-xs text-muted-foreground">Made with care</p>
+        </div>
       </div>
     </aside>
   );
